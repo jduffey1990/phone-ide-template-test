@@ -1,0 +1,10 @@
+{
+  "title": "Exhaustive actions",
+  "language": "typescript",
+  "collection": "Unions",
+  "order": 10,
+  "minutes": 3,
+  "idea": "An exhaustive switch whose default throws turns a tag the code does not know into a loud error instead of a silent undefined.",
+  "origin": "authored",
+  "source": null
+}

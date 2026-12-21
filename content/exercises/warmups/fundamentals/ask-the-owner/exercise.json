@@ -1,0 +1,10 @@
+{
+  "title": "Ask the owner",
+  "language": "vue",
+  "collection": "Components (self-check)",
+  "order": 10,
+  "minutes": 4,
+  "idea": "Data flows down as props and change requests flow up as events, so only the owner of a value changes it.",
+  "origin": "authored",
+  "source": null
+}

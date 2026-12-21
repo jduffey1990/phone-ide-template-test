@@ -1,0 +1,10 @@
+{
+  "title": "Unset vs None",
+  "language": "python",
+  "collection": "Values and identity",
+  "order": 10,
+  "minutes": 4,
+  "idea": "A private object() is identical only to itself, so testing a default against it with `is` tells an omitted argument apart from an explicit None.",
+  "origin": "authored",
+  "source": null
+}

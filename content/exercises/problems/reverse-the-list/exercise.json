@@ -1,0 +1,18 @@
+{
+  "title": "Reverse the list",
+  "collection": "Linked lists",
+  "order": 10,
+  "minutes": 5,
+  "idea": "Reversing a linked list in place turns each next pointer around, which needs the following node saved before its link is overwritten.",
+  "variants": {
+    "python": {
+      "origin": "authored",
+      "source": null
+    },
+    "typescript": {
+      "origin": "authored",
+      "source": null
+    }
+  },
+  "formerly": []
+}

@@ -1,0 +1,10 @@
+{
+  "title": "Count, including zero",
+  "language": "sql",
+  "collection": "Joins",
+  "order": 10,
+  "minutes": 4,
+  "idea": "COUNT of a column skips NULLs, so counting the joined side of a LEFT JOIN gives 0 for rows with no match.",
+  "origin": "authored",
+  "source": null
+}

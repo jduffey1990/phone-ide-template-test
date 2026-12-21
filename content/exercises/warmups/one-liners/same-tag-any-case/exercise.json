@@ -1,0 +1,10 @@
+{
+  "title": "Same tag, any case",
+  "language": "python",
+  "collection": "Strings",
+  "order": 10,
+  "minutes": 2,
+  "idea": "Lowercasing is a display transform, while case folding is the transform built for comparing text without regard to case.",
+  "origin": "authored",
+  "source": null
+}

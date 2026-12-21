@@ -1,0 +1,10 @@
+{
+  "title": "Microtasks before timers",
+  "language": "javascript",
+  "collection": "Event loop",
+  "order": 10,
+  "minutes": 3,
+  "idea": "Promise callbacks are microtasks, and the engine drains every microtask before it runs the next timer.",
+  "origin": "authored",
+  "source": null
+}

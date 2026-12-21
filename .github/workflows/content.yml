@@ -1,0 +1,18 @@
+# Checks this problem set on every push, with the official tools from the template repo.
+# The app reads content/exercises.json from the default branch, and it also runs every
+# answer on the phone before showing an exercise, so a broken one is hidden there anyway.
+# This tells you on push instead.
+name: content
+
+on:
+  push:
+    paths: ["content/**", ".github/workflows/content.yml"]
+  pull_request:
+    paths: ["content/**", ".github/workflows/content.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    uses: jduffey1990/phone-ide-template/.github/workflows/verify.yml@v1

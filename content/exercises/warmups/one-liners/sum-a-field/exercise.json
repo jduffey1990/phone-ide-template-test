@@ -1,0 +1,10 @@
+{
+  "title": "Sum a field",
+  "language": "typescript",
+  "collection": "Reduce",
+  "order": 10,
+  "minutes": 2,
+  "idea": "Without a starting value, reduce uses the first element as the accumulator, so summing a field of objects needs an explicit 0.",
+  "origin": "authored",
+  "source": null
+}

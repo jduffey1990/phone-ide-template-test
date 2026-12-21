@@ -1,0 +1,318 @@
+{
+  "version": 2,
+  "groups": [
+    {
+      "id": "sets",
+      "title": "Problem sets"
+    }
+  ],
+  "categories": [
+    {
+      "id": "warmups",
+      "title": "Warm-ups",
+      "group": "sets"
+    },
+    {
+      "id": "problems",
+      "title": "Problems",
+      "group": "sets"
+    }
+  ],
+  "tracks": [
+    {
+      "id": "one-liners",
+      "title": "One-liners"
+    },
+    {
+      "id": "fundamentals",
+      "title": "Fundamentals"
+    },
+    {
+      "id": "async",
+      "title": "Async"
+    },
+    {
+      "id": "queries",
+      "title": "SQL"
+    }
+  ],
+  "migrations": [],
+  "exercises": [
+    {
+      "id": "warmups/one-liners/sum-a-field",
+      "category": "warmups",
+      "track": "one-liners",
+      "collection": "Reduce",
+      "order": 10,
+      "title": "Sum a field",
+      "minutes": 2,
+      "idea": "Without a starting value, reduce uses the first element as the accumulator, so summing a field of objects needs an explicit 0.",
+      "prompt": "Return the total quantity across the order lines.\n\n- `[{ sku: \"a\", qty: 2 }, { sku: \"b\", qty: 3 }]` gives `5`\n- `[{ sku: \"a\", qty: 4 }]` gives `4`\n- `[]` gives `0`\n\nOne line.\n",
+      "setup": null,
+      "explanation": "`reduce(fn)` with no second argument takes element 0 as the starting accumulator and begins calling `fn` at element 1.\nHere element 0 is a `Line` object, so the first call computes `{ sku: \"a\", qty: 1 } + 2`.\n`+` with an object converts it to the string `\"[object Object]\"`, and from then on every step is string concatenation.\nWith one line, `fn` is never called and you get the object itself back.\nWith no lines, there is nothing to start from and reduce throws `TypeError: Reduce of empty array with no initial value`.\n\nPassing `0` as the second argument makes the accumulator a number from the start, and every element goes through `fn`, including the first.\n\nRule of thumb: always give reduce a starting value unless the accumulator and the elements are the same type and the array can never be empty.\n",
+      "variants": [
+        {
+          "language": "typescript",
+          "stub": "type Line = { sku: string; qty: number }\n\nexport function totalQty(lines: Line[]): number {\n  return 0\n}\n",
+          "solution": "type Line = { sku: string; qty: number }\n\nexport function totalQty(lines: Line[]): number {\n  return lines.reduce((sum, line) => sum + line.qty, 0)\n}\n",
+          "tests": "test(\"two lines add up\", () => {\n  expect(totalQty([{ sku: \"a\", qty: 2 }, { sku: \"b\", qty: 3 }])).toBe(5)\n})\n\ntest(\"one line is just its quantity, not the line object\", () => {\n  expect(totalQty([{ sku: \"a\", qty: 4 }])).toBe(4)\n})\n\ntest(\"three lines add up to a number, not a string\", () => {\n  expect(totalQty([{ sku: \"a\", qty: 1 }, { sku: \"b\", qty: 2 }, { sku: \"c\", qty: 3 }])).toBe(6)\n})\n\ntest(\"no lines is 0, not a TypeError\", () => {\n  expect(totalQty([])).toBe(0)\n})\n",
+          "notes": null,
+          "origin": "authored",
+          "derived": false
+        }
+      ]
+    },
+    {
+      "id": "warmups/one-liners/same-tag-any-case",
+      "category": "warmups",
+      "track": "one-liners",
+      "collection": "Strings",
+      "order": 10,
+      "title": "Same tag, any case",
+      "minutes": 2,
+      "idea": "Lowercasing is a display transform, while case folding is the transform built for comparing text without regard to case.",
+      "prompt": "Return whether two tags are the same tag, ignoring case.\nIt has to hold for every language, not only English: `'straße'` and `'STRASSE'` are the same tag.\n\n`same_tag('Python', 'PYTHON')` is `True`.\n\nOne line.\n",
+      "setup": null,
+      "explanation": "`lower()` maps each character through its simple lowercase mapping, one character in, one character out.\n`ß` is already lowercase, so it stays `ß`, while `'STRASSE'.lower()` is `'strasse'`, and the two strings differ.\n`casefold()` applies Unicode case folding, a mapping designed for caseless matching: `ß` folds to `ss`, and the final sigma `ς` folds to `σ`, the same thing `Σ` folds to.\n\nRule of thumb: `casefold()` for comparing and keying, `lower()` for showing text to a person.\n",
+      "variants": [
+        {
+          "language": "python",
+          "stub": "def same_tag(a: str, b: str) -> bool:\n    ...\n",
+          "solution": "def same_tag(a: str, b: str) -> bool:\n    return a.casefold() == b.casefold()\n",
+          "tests": "def test_plain_ascii():\n    \"\"\"Ordinary letters match across case\"\"\"\n    assert same_tag(\"Python\", \"PYTHON\") == True\n\n\ndef test_sharp_s():\n    \"\"\"German sharp s matches its uppercase spelling SS\"\"\"\n    assert same_tag(\"straße\", \"STRASSE\") == True\n\n\ndef test_different_words():\n    \"\"\"Different words still differ\"\"\"\n    assert same_tag(\"café\", \"cafe\") == False\n\n\ndef test_greek_final_sigma():\n    \"\"\"Greek final sigma matches the ordinary sigma\"\"\"\n    assert same_tag(\"ΟΔΟΣ\", \"οδος\") == True\n",
+          "notes": null,
+          "origin": "authored",
+          "derived": false
+        }
+      ]
+    },
+    {
+      "id": "warmups/fundamentals/ask-the-owner",
+      "category": "warmups",
+      "track": "fundamentals",
+      "collection": "Components (self-check)",
+      "order": 10,
+      "title": "Ask the owner",
+      "minutes": 4,
+      "idea": "Data flows down as props and change requests flow up as events, so only the owner of a value changes it.",
+      "prompt": "`TodoItem` shows one todo from a list that its parent owns and saves.\nThe parent renders it like this:\n\n```vue\n<TodoItem v-for=\"t in todos\" :key=\"t.id\" :todo=\"t\" @toggle=\"toggleTodo\" />\n```\n\n`toggleTodo(id)` in the parent flips `done` and saves.\n\nThe checkbox already calls `toggle` when it changes, but `toggle` does not exist yet.\nWrite it in the script block, after `defineProps`, so the checkbox works without the child changing the todo itself.\n",
+      "setup": null,
+      "explanation": "`defineEmits` is a compiler macro: it becomes the component's `emits` option and gives you `emit`.\n`@toggle=\"toggleTodo\"` on the parent compiles to a prop named `onToggle` on the child's vnode.\n`emit(\"toggle\", id)` looks up `onToggle` in those vnode props and calls it right away, synchronously, with `id`.\nDeclaring the event also keeps `onToggle` out of the attributes that fall through to the root `<label>`.\n\nThe tempting shortcut, `props.todo.done = !props.todo.done`, works, and that is the problem.\n`props` is shallowly read-only, so `props.todo = ...` warns, but `props.todo` is the parent's own reactive object, and writing a field on it goes straight through with no warning.\nThe parent's list changes, but its `toggleTodo` never runs, so nothing is saved and nothing else that should react to a toggle hears about it.\n\nRule of thumb: if the child did not create the data, it emits; the owner mutates.\n",
+      "variants": [
+        {
+          "language": "vue",
+          "stub": "<script setup>\nconst props = defineProps({\n  todo: { type: Object, required: true },\n})\n</script>\n\n<template>\n  <label>\n    <input type=\"checkbox\" :checked=\"todo.done\" @change=\"toggle\" />\n    {{ todo.title }}\n  </label>\n</template>\n",
+          "solution": "<script setup>\nconst props = defineProps({\n  todo: { type: Object, required: true },\n})\n\nconst emit = defineEmits([\"toggle\"])\n\nfunction toggle() {\n  emit(\"toggle\", props.todo.id)\n}\n</script>\n\n<template>\n  <label>\n    <input type=\"checkbox\" :checked=\"todo.done\" @change=\"toggle\" />\n    {{ todo.title }}\n  </label>\n</template>\n",
+          "tests": null,
+          "notes": null,
+          "origin": "authored",
+          "derived": false
+        }
+      ]
+    },
+    {
+      "id": "warmups/fundamentals/exhaustive-actions",
+      "category": "warmups",
+      "track": "fundamentals",
+      "collection": "Unions",
+      "order": 10,
+      "title": "Exhaustive actions",
+      "minutes": 3,
+      "idea": "An exhaustive switch whose default throws turns a tag the code does not know into a loud error instead of a silent undefined.",
+      "prompt": "`apply` returns the cart after the action, and handles every action type the code knows about.\n\nActions arrive as JSON from another service, which may start sending a type this code has never heard of, like `{ type: \"refund\" }`.\nThat must throw an `Error` whose message contains the unknown type, instead of returning `undefined`.\n\nKeep the compiler's exhaustiveness check working too.\n",
+      "setup": null,
+      "explanation": "A `switch` with no matching `case` and no `default` just falls out the bottom, and a function that falls off its end returns `undefined`.\nThe types said that could not happen, but the types describe what the code expects, not what the network sends.\n\nIn the `default` branch, TypeScript has narrowed `action` by removing every handled member of the union, so its type is `never`.\nAssigning it to a `never` variable compiles only while that stays true: add a fourth action type to the union without a `case`, and this line becomes a compile error that points you at the missing branch.\nAt runtime the same branch is reachable by bad data, and the `throw` makes that failure visible right at the boundary, with the offending value in the message.\n\nRule of thumb: every switch over a discriminant gets a `default` that both proves exhaustiveness to the compiler and throws for the runtime.\n",
+      "variants": [
+        {
+          "language": "typescript",
+          "stub": "type Action = { type: \"add\"; sku: string } | { type: \"remove\"; sku: string } | { type: \"clear\" }\n\nexport function apply(cart: string[], action: Action): string[] {\n  switch (action.type) {\n    case \"add\":\n      return [...cart, action.sku]\n    case \"remove\":\n      return cart.filter((sku) => sku !== action.sku)\n    case \"clear\":\n      return []\n  }\n}\n",
+          "solution": "type Action = { type: \"add\"; sku: string } | { type: \"remove\"; sku: string } | { type: \"clear\" }\n\nexport function apply(cart: string[], action: Action): string[] {\n  switch (action.type) {\n    case \"add\":\n      return [...cart, action.sku]\n    case \"remove\":\n      return cart.filter((sku) => sku !== action.sku)\n    case \"clear\":\n      return []\n    default: {\n      const unknown: never = action\n      throw new Error(`unknown action: ${JSON.stringify(unknown)}`)\n    }\n  }\n}\n",
+          "tests": "test(\"add puts the sku at the end\", () => {\n  expect(apply([\"a\"], { type: \"add\", sku: \"b\" })).toEqual([\"a\", \"b\"])\n})\n\ntest(\"remove takes the sku out\", () => {\n  expect(apply([\"a\", \"b\"], { type: \"remove\", sku: \"a\" })).toEqual([\"b\"])\n})\n\ntest(\"clear empties the cart\", () => {\n  expect(apply([\"a\", \"b\"], { type: \"clear\" })).toEqual([])\n})\n\ntest(\"an unknown type from the wire throws and names the type\", () => {\n  const fromServer = JSON.parse('{\"type\":\"refund\",\"sku\":\"a\"}')\n  expect(() => apply([\"a\"], fromServer)).toThrow(\"refund\")\n})\n",
+          "notes": null,
+          "origin": "authored",
+          "derived": false
+        }
+      ]
+    },
+    {
+      "id": "warmups/fundamentals/unset-vs-none",
+      "category": "warmups",
+      "track": "fundamentals",
+      "collection": "Values and identity",
+      "order": 10,
+      "title": "Unset vs None",
+      "minutes": 4,
+      "idea": "A private object() is identical only to itself, so testing a default against it with `is` tells an omitted argument apart from an explicit None.",
+      "prompt": "`update_profile` returns an updated copy of a profile.\nThree cases must stay distinct:\n\n- `update_profile(p)` leaves the nickname alone\n- `update_profile(p, nickname='Al')` sets it\n- `update_profile(p, nickname=None)` clears it, storing `None`\n\nRight now clearing does nothing. Fix it.\n",
+      "setup": null,
+      "explanation": "With `nickname=None` as the default, the function body receives the same object, `None`, whether the caller omitted the argument or passed `None`.\nThere is nothing left to tell the two apart.\n\n`object()` allocates a brand new object with no value semantics of its own.\nThe default is evaluated once when `def` runs, so every omitted call receives that exact object.\n`is` compares identity, the object's address, so `nickname is _UNSET` is true only when nothing was passed.\n`==` would also work for a bare `object()`, but `is` cannot be fooled by a value with a permissive `__eq__`, and it says what you mean.\n\nRule of thumb: when `None` is a legitimate value, use a private sentinel for \"not given\".\nPATCH handlers are the classic case: an absent field and a `null` field mean different things.\n",
+      "variants": [
+        {
+          "language": "python",
+          "stub": "def update_profile(profile: dict, nickname=None) -> dict:\n    updated = dict(profile)\n    if nickname is not None:\n        updated[\"nickname\"] = nickname\n    return updated\n",
+          "solution": "_UNSET = object()\n\n\ndef update_profile(profile: dict, nickname=_UNSET) -> dict:\n    updated = dict(profile)\n    if nickname is not _UNSET:\n        updated[\"nickname\"] = nickname\n    return updated\n",
+          "tests": "def test_omitted_keeps():\n    \"\"\"Leaving nickname out keeps the old one\"\"\"\n    assert update_profile({\"nickname\": \"Bo\"}) == {\"nickname\": \"Bo\"}\n\n\ndef test_value_sets():\n    \"\"\"Passing a value sets it\"\"\"\n    assert update_profile({\"nickname\": \"Bo\"}, nickname=\"Al\") == {\"nickname\": \"Al\"}\n\n\ndef test_none_clears():\n    \"\"\"Passing None explicitly clears it\"\"\"\n    assert update_profile({\"nickname\": \"Bo\"}, nickname=None) == {\"nickname\": None}\n\n\ndef test_copy():\n    \"\"\"The original profile is untouched\"\"\"\n    p = {\"nickname\": \"Bo\"}\n    update_profile(p, nickname=\"Al\")\n    assert p == {\"nickname\": \"Bo\"}\n",
+          "notes": null,
+          "origin": "authored",
+          "derived": false
+        }
+      ]
+    },
+    {
+      "id": "warmups/async/fetch-all-at-once",
+      "category": "warmups",
+      "track": "async",
+      "collection": "Concurrency",
+      "order": 10,
+      "title": "Fetch all at once",
+      "minutes": 4,
+      "idea": "Starting every call before waiting on any lets them overlap, and the results can still come back in input order.",
+      "prompt": "`fetch_all` works, but it waits for each fetch to finish before starting the next one.\n\nChange it so every fetch is in flight at the same time.\nThe result must still be in the same order as `ids`, even when a later fetch finishes first.\n\n`await fetch_all([1, 2, 3], fetch)` returns `[fetch(1)'s result, fetch(2)'s result, fetch(3)'s result]`.\n",
+      "setup": null,
+      "explanation": "Calling an `async def` function does not run it.\nIt builds a coroutine object, and nothing happens until something awaits it or hands it to the event loop.\n\nIn the loop version, `await fetch(1)` suspends `fetch_all` until fetch 1 is completely done, and only then is `fetch(2)` even created.\nThe fetches run back to back.\n\n`asyncio.gather(*coroutines)` wraps every coroutine in a Task and schedules all of them on the event loop before waiting on any.\nEach time one of them hits an `await`, the loop switches to another, so they overlap.\n`gather` stores each result in the slot matching its argument position, so the list comes back in input order no matter which finished first.\n\nRule of thumb: create all the work first, then wait once.\nReach for `asyncio.as_completed` only when you want results in finish order instead.\n",
+      "variants": [
+        {
+          "language": "python",
+          "stub": "async def fetch_all(ids, fetch):\n    return [await fetch(item_id) for item_id in ids]\n",
+          "solution": "import asyncio\n\n\nasync def fetch_all(ids, fetch):\n    return await asyncio.gather(*(fetch(item_id) for item_id in ids))\n",
+          "tests": "import asyncio\n\n\ndef make_fetch(steps):\n    \"\"\"A fake fetch: item n takes steps[n] turns of the event loop, and we record overlap.\"\"\"\n    state = {\"in_flight\": 0, \"peak\": 0, \"finished\": []}\n\n    async def fetch(item_id):\n        state[\"in_flight\"] += 1\n        state[\"peak\"] = max(state[\"peak\"], state[\"in_flight\"])\n        for _ in range(steps[item_id]):\n            await asyncio.sleep(0)\n        state[\"in_flight\"] -= 1\n        state[\"finished\"].append(item_id)\n        return f\"item {item_id}\"\n\n    return fetch, state\n\n\nasync def test_runs_together():\n    \"\"\"All three fetches are in flight at once\"\"\"\n    fetch, state = make_fetch({1: 1, 2: 1, 3: 1})\n    await fetch_all([1, 2, 3], fetch)\n    assert state[\"peak\"] == 3\n\n\nasync def test_order_follows_ids():\n    \"\"\"Results follow ids, not finish order\"\"\"\n    fetch, state = make_fetch({1: 3, 2: 2, 3: 1})\n    result = await fetch_all([1, 2, 3], fetch)\n    assert list(result) == [\"item 1\", \"item 2\", \"item 3\"]\n\n\nasync def test_last_finishes_first():\n    \"\"\"The quickest fetch is not held up by the slow ones\"\"\"\n    fetch, state = make_fetch({1: 3, 2: 2, 3: 1})\n    await fetch_all([1, 2, 3], fetch)\n    assert state[\"finished\"] == [3, 2, 1]\n\n\nasync def test_empty():\n    \"\"\"No ids, no fetches\"\"\"\n    fetch, state = make_fetch({})\n    assert list(await fetch_all([], fetch)) == []\n",
+          "notes": null,
+          "origin": "authored",
+          "derived": false
+        }
+      ]
+    },
+    {
+      "id": "warmups/async/microtasks-before-timers",
+      "category": "warmups",
+      "track": "async",
+      "collection": "Event loop",
+      "order": 10,
+      "title": "Microtasks before timers",
+      "minutes": 3,
+      "idea": "Promise callbacks are microtasks, and the engine drains every microtask before it runs the next timer.",
+      "prompt": "Read `snippet` without running it, then fill in `predicted` with what it logs, in order.\n\n`snippet` itself stays exactly as it is.\n",
+      "setup": null,
+      "explanation": "The engine runs one task (a macrotask: the script itself, a timer callback, a message) to completion.\nWhen the call stack is empty, it drains the microtask queue completely, including microtasks queued by other microtasks, and only then picks the next task.\n\nSo:\n\n1. `sync 1` and `sync 2` run first, as part of the current task.\n2. `setTimeout` puts its callback on the timer queue; even with 0 ms it is a new task.\n3. `.then` on an already-resolved promise queues its callback as a microtask right away, and `queueMicrotask` queues one directly. They run in the order they were queued.\n4. Only after the microtask queue is empty does the timer's task run.\n\nRule of thumb: everything promise-shaped happens before the next timer, click, or network callback.\nA microtask that keeps queueing microtasks starves rendering and timers entirely.\n",
+      "variants": [
+        {
+          "language": "javascript",
+          "stub": "function snippet(log) {\n  log(\"sync 1\")\n  setTimeout(() => log(\"timeout\"), 0)\n  Promise.resolve().then(() => log(\"then\"))\n  queueMicrotask(() => log(\"microtask\"))\n  log(\"sync 2\")\n}\n\nconst predicted = []\n",
+          "solution": "function snippet(log) {\n  log(\"sync 1\")\n  setTimeout(() => log(\"timeout\"), 0)\n  Promise.resolve().then(() => log(\"then\"))\n  queueMicrotask(() => log(\"microtask\"))\n  log(\"sync 2\")\n}\n\nconst predicted = [\"sync 1\", \"sync 2\", \"then\", \"microtask\", \"timeout\"]\n",
+          "tests": "// Runs snippet for real and waits until its timer has fired too.\nasync function actualOrder() {\n  const seen = []\n  snippet((message) => seen.push(message))\n  await new Promise((resolve) => setTimeout(resolve, 0))\n  return seen\n}\n\ntest(\"all five lines are predicted\", () => {\n  expect([...predicted].sort()).toEqual([\"microtask\", \"sync 1\", \"sync 2\", \"then\", \"timeout\"])\n})\n\ntest(\"your prediction matches what actually ran\", async () => {\n  expect(predicted).toEqual(await actualOrder())\n})\n",
+          "notes": null,
+          "origin": "authored",
+          "derived": false
+        }
+      ]
+    },
+    {
+      "id": "warmups/queries/count-with-zero",
+      "category": "warmups",
+      "track": "queries",
+      "collection": "Joins",
+      "order": 10,
+      "title": "Count, including zero",
+      "minutes": 4,
+      "idea": "COUNT of a column skips NULLs, so counting the joined side of a LEFT JOIN gives 0 for rows with no match.",
+      "prompt": "List every customer with how many orders they placed, by name.\n\nCustomers who never ordered must still show up, with `0`.\n\n| name | orders |\n| --- | --- |\n| Ada | 2 |\n| Dana | 0 |\n| ... | ... |\n\nThe join is already written: add the count.\n\nTables:\n\n- `customers(id, name)`\n- `orders(id, customer_id, total_cents)`\n",
+      "setup": "CREATE TABLE customers (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL\n);\n\nCREATE TABLE orders (\n  id INTEGER PRIMARY KEY,\n  customer_id INTEGER NOT NULL REFERENCES customers(id),\n  total_cents INTEGER NOT NULL\n);\n\nINSERT INTO customers (id, name) VALUES\n  (1, 'Ada'),\n  (2, 'Grace'),\n  (3, 'Linus'),\n  (4, 'Dana');\n\nINSERT INTO orders (id, customer_id, total_cents) VALUES\n  (1, 1, 1200),\n  (2, 1, 450),\n  (3, 2, 3000),\n  (4, 3, 999),\n  (5, 3, 120),\n  (6, 3, 75);\n",
+      "explanation": "A `LEFT JOIN` keeps every customer.\nWhen a customer has no orders, the join still produces one row for them, with every `o.` column set to `NULL`.\n\n`COUNT(*)` counts rows, so Dana's single all-`NULL` row counts as `1`.\n`COUNT(o.id)` counts only rows where `o.id` is not `NULL`, so Dana gets `0`.\n\nRule of thumb: after a `LEFT JOIN`, count a column from the right-hand table, usually its primary key.\n",
+      "variants": [
+        {
+          "language": "sql",
+          "stub": "SELECT c.name\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nGROUP BY c.id\nORDER BY c.name;\n",
+          "solution": "SELECT c.name, COUNT(o.id) AS orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nGROUP BY c.id\nORDER BY c.name;\n",
+          "tests": null,
+          "notes": null,
+          "origin": "authored",
+          "derived": false
+        }
+      ]
+    },
+    {
+      "id": "problems/reverse-the-list",
+      "category": "problems",
+      "track": null,
+      "collection": "Linked lists",
+      "order": 10,
+      "title": "Reverse the list",
+      "minutes": 5,
+      "idea": "Reversing a linked list in place turns each next pointer around, which needs the following node saved before its link is overwritten.",
+      "prompt": "Given the head of a singly linked list, reverse the list in place and return the new head.\n\nLists are shown below as the values from head to tail.\nThe tests build real nodes from that form and pass you the head, and an empty list is no node at all.\nReuse the nodes you are given: the old head must end up as the tail.\n\n```text\nInput:  [1, 2, 3]\nOutput: [3, 2, 1]\n\nInput:  [7]\nOutput: [7]\n\nInput:  []\nOutput: []\n```\n\nLists can be long: 10,000 nodes must work.\n",
+      "setup": null,
+      "explanation": "Each node owns one pointer, `next`.\nReversing means making every `next` point at the node before it instead of the node after it.\n\nThe loop walks forward with a current node, carrying a second reference to the already-reversed part behind it.\nAt each step, pointing the current node's `next` at the reversed part flips one link, but that overwrites the only reference to the rest of the list, so the following node has to be saved first.\nThen both references step forward: the reversed part now starts at the current node, and the current node becomes the saved one.\nWhen the current node runs off the end, the reversed part starts at the old tail, which is the new head.\n\nO(n) time, O(1) extra space, and every node object is reused.\n\nA recursive version reads nicely but uses one stack frame per node, so its depth grows with the list.\n\nRule of thumb: in pointer surgery, save what you are about to overwrite, then rewire, then advance.\n",
+      "variants": [
+        {
+          "language": "python",
+          "stub": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next\n\n\ndef reverse(head: ListNode | None) -> ListNode | None:\n    pass\n",
+          "solution": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next\n\n\ndef reverse(head: ListNode | None) -> ListNode | None:\n    prev = None\n    node = head\n    while node:\n        following = node.next\n        node.next = prev\n        prev = node\n        node = following\n    return prev\n",
+          "tests": "def build(values):\n    head = None\n    for v in reversed(values):\n        head = ListNode(v, head)\n    return head\n\n\ndef values(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef test_three():\n    \"\"\"[1, 2, 3] becomes [3, 2, 1]\"\"\"\n    assert values(reverse(build([1, 2, 3]))) == [3, 2, 1]\n\n\ndef test_same_nodes():\n    \"\"\"The nodes are reused: the old tail is the new head\"\"\"\n    head = build([1, 2])\n    tail = head.next\n    assert reverse(head) is tail\n\n\ndef test_old_head_is_tail():\n    \"\"\"The old head now ends the list\"\"\"\n    head = build([1, 2, 3])\n    reverse(head)\n    assert head.next is None\n\n\ndef test_empty():\n    \"\"\"An empty list stays empty\"\"\"\n    assert reverse(None) is None\n\n\ndef test_single():\n    \"\"\"A single node is its own reverse\"\"\"\n    assert values(reverse(build([7]))) == [7]\n\n\ndef test_long():\n    \"\"\"10,000 nodes\"\"\"\n    assert values(reverse(build(list(range(10_000))))) == list(range(9_999, -1, -1))\n",
+          "notes": "CPython's default recursion limit is 1,000, so a recursive reversal raises `RecursionError` on the 10,000-node list.\n\nTuple assignment can do the whole step at once, `node.next, prev, node = prev, node, node.next`, because the right side is evaluated in full before anything is assigned.\n",
+          "origin": "authored",
+          "derived": false
+        },
+        {
+          "language": "typescript",
+          "stub": "export class ListNode {\n  val: number;\n  next: ListNode | null;\n\n  constructor(val = 0, next: ListNode | null = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nexport function reverse(head: ListNode | null): ListNode | null {\n  throw new Error(\"TODO\");\n}\n",
+          "solution": "export class ListNode {\n  val: number;\n  next: ListNode | null;\n\n  constructor(val = 0, next: ListNode | null = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nexport function reverse(head: ListNode | null): ListNode | null {\n  let prev: ListNode | null = null;\n  let node = head;\n  while (node) {\n    const following = node.next;\n    node.next = prev;\n    prev = node;\n    node = following;\n  }\n  return prev;\n}\n",
+          "tests": "function _build(values: number[]): ListNode | null {\n  let head: ListNode | null = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new ListNode(values[i], head);\n  return head;\n}\n\nfunction _values(head: ListNode | null): number[] {\n  const out: number[] = [];\n  for (let node = head; node; node = node.next) out.push(node.val);\n  return out;\n}\n\ntest(\"[1, 2, 3] becomes [3, 2, 1]\", () => {\n  expect(_values(reverse(_build([1, 2, 3])))).toEqual([3, 2, 1]);\n});\n\ntest(\"the nodes are reused: the old tail is the new head\", () => {\n  const head = _build([1, 2]);\n  const tail = head ? head.next : null;\n  expect(reverse(head) === tail).toBe(true);\n});\n\ntest(\"the old head now ends the list\", () => {\n  const head = _build([1, 2, 3]);\n  reverse(head);\n  expect(head ? head.next : undefined).toBe(null);\n});\n\ntest(\"an empty list stays empty\", () => {\n  expect(reverse(null)).toBe(null);\n});\n\ntest(\"a single node is its own reverse\", () => {\n  expect(_values(reverse(_build([7])))).toEqual([7]);\n});\n\ntest(\"10,000 nodes\", () => {\n  const up = Array.from({ length: 10000 }, (_, i) => i);\n  expect(_values(reverse(_build(up)))).toEqual([...up].reverse());\n});\n",
+          "notes": "The call stack has no fixed depth you can rely on: it depends on the engine and on how big each frame is.\nA recursive reversal that survives 10,000 nodes in one browser can throw `RangeError: Maximum call stack size exceeded` in another, and the loop never can.\n",
+          "origin": "authored",
+          "derived": false
+        },
+        {
+          "language": "javascript",
+          "stub": "export class ListNode {\n  val;\n  next;\n\n  constructor(val = 0, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nexport function reverse(head) {\n  throw new Error(\"TODO\");\n}\n",
+          "solution": "export class ListNode {\n  val;\n  next;\n\n  constructor(val = 0, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nexport function reverse(head) {\n  let prev = null;\n  let node = head;\n  while (node) {\n    const following = node.next;\n    node.next = prev;\n    prev = node;\n    node = following;\n  }\n  return prev;\n}\n",
+          "tests": "function _build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new ListNode(values[i], head);\n  return head;\n}\n\nfunction _values(head) {\n  const out = [];\n  for (let node = head; node; node = node.next) out.push(node.val);\n  return out;\n}\n\ntest(\"[1, 2, 3] becomes [3, 2, 1]\", () => {\n  expect(_values(reverse(_build([1, 2, 3])))).toEqual([3, 2, 1]);\n});\n\ntest(\"the nodes are reused: the old tail is the new head\", () => {\n  const head = _build([1, 2]);\n  const tail = head ? head.next : null;\n  expect(reverse(head) === tail).toBe(true);\n});\n\ntest(\"the old head now ends the list\", () => {\n  const head = _build([1, 2, 3]);\n  reverse(head);\n  expect(head ? head.next : undefined).toBe(null);\n});\n\ntest(\"an empty list stays empty\", () => {\n  expect(reverse(null)).toBe(null);\n});\n\ntest(\"a single node is its own reverse\", () => {\n  expect(_values(reverse(_build([7])))).toEqual([7]);\n});\n\ntest(\"10,000 nodes\", () => {\n  const up = Array.from({ length: 10000 }, (_, i) => i);\n  expect(_values(reverse(_build(up)))).toEqual([...up].reverse());\n});\n",
+          "notes": "The call stack has no fixed depth you can rely on: it depends on the engine and on how big each frame is.\nA recursive reversal that survives 10,000 nodes in one browser can throw `RangeError: Maximum call stack size exceeded` in another, and the loop never can.\n",
+          "origin": "authored",
+          "derived": true
+        }
+      ]
+    },
+    {
+      "id": "problems/check-the-status",
+      "category": "problems",
+      "track": null,
+      "collection": "Requests",
+      "order": 50,
+      "title": "Check the status",
+      "minutes": 4,
+      "idea": "fetch only rejects when the request never gets an answer, so an HTTP error status has to be checked by hand.",
+      "prompt": "Load one todo from `https://jsonplaceholder.typicode.com/todos/<id>` and return the parsed JSON.\n\nIf the server answers with an error status, raise an error whose message includes the status code, for example `HTTP 404`.\n\nThe HTTP function you are given works like the browser's `fetch`: it resolves with a response for every status the server sends.\nTests pass a fake one; Run passes the real one, so you can try it live.\n",
+      "setup": null,
+      "explanation": "`fetch` returns a promise that settles as soon as response headers arrive.\nIt rejects only when there is no response at all: DNS failure, refused connection, CORS block, or an abort.\nA 404 or a 500 is still a response, so the promise resolves with a `Response` whose `ok` is `false` and whose `status` holds the code.\n\nIf you skip the check, `res.json()` happily parses the error body (here `{}`) and the caller gets a todo that is not a todo.\n\nRule of thumb: every `fetch` is followed by `if (!res.ok) throw ...` before you read the body.\nClient libraries that throw on an error status do this for you, which is why the habit gets lost.\n",
+      "variants": [
+        {
+          "language": "python",
+          "stub": "BASE = \"https://jsonplaceholder.typicode.com\"\n\n\nasync def get_todo(todo_id: int, fetch) -> dict:\n    ...\n\n\nasync def main():\n    from pyodide.http import pyfetch\n\n    print((await get_todo(1, pyfetch))[\"title\"])\n    try:\n        await get_todo(999999, pyfetch)\n    except Exception as e:\n        print(e)\n",
+          "solution": "BASE = \"https://jsonplaceholder.typicode.com\"\n\n\nasync def get_todo(todo_id: int, fetch) -> dict:\n    res = await fetch(f\"{BASE}/todos/{todo_id}\")\n    if not res.ok:\n        raise RuntimeError(f\"HTTP {res.status}\")\n    return await res.json()\n\n\nasync def main():\n    from pyodide.http import pyfetch\n\n    print((await get_todo(1, pyfetch))[\"title\"])\n    try:\n        await get_todo(999999, pyfetch)\n    except Exception as e:\n        print(e)\n",
+          "tests": "import json\n\n\nclass FakeResponse:\n    \"\"\"What the HTTP function resolves with: ok, status, and a body that can be read only once.\"\"\"\n\n    def __init__(self, status, body_text):\n        self.status = status\n        self.ok = 200 <= status < 300\n        self._body = body_text\n        self._used = False\n\n    def _read(self):\n        if self._used:\n            raise OSError(\"Response body is already used\")\n        self._used = True\n        return self._body\n\n    async def text(self):\n        return self._read()\n\n    async def json(self):\n        return json.loads(self._read())\n\n\ndef fake_fetch(status, body):\n    \"\"\"A fake fetch: answers with `status` and `body`, and records the URLs it was asked for.\"\"\"\n    urls = []\n\n    async def fetch(url, **kwargs):\n        urls.append(url)\n        return FakeResponse(status, json.dumps(body))\n\n    return fetch, urls\n\n\nasync def error_of(awaitable):\n    \"\"\"The message of the error this raises, or a note that it did not raise.\"\"\"\n    try:\n        result = await awaitable\n    except Exception as e:\n        return str(e)\n    return f\"no error, returned {result!r}\"\n\n\nasync def test_right_url():\n    \"\"\"Asks for the right URL\"\"\"\n    fetch, urls = fake_fetch(200, {\"id\": 7})\n    await get_todo(7, fetch)\n    assert urls == [\"https://jsonplaceholder.typicode.com/todos/7\"]\n\n\nasync def test_returns_todo():\n    \"\"\"Returns the parsed todo\"\"\"\n    todo = {\"id\": 1, \"title\": \"write tests\", \"completed\": False}\n    fetch, _ = fake_fetch(200, todo)\n    assert await get_todo(1, fetch) == todo\n\n\nasync def test_404():\n    \"\"\"A 404 is an error, even though fetch itself succeeded\"\"\"\n    fetch, _ = fake_fetch(404, {})\n    assert \"404\" in await error_of(get_todo(999, fetch))\n\n\nasync def test_500():\n    \"\"\"A 500 is an error too\"\"\"\n    fetch, _ = fake_fetch(500, {})\n    assert \"500\" in await error_of(get_todo(1, fetch))\n",
+          "notes": "On the phone, Python reaches the network through `pyodide.http.pyfetch`, a thin wrapper over the same `fetch`, so it behaves the same way: a 404 resolves normally, with `response.ok` false and `response.status` set.\n`response.raise_for_status()` does the check for you and raises an `OSError`.\n\n`urllib` raises `HTTPError` on an error status by itself, and so does the `fetch_json` helper other problems use, which is why the check is easy to forget when the client changes.\n",
+          "origin": "authored",
+          "derived": false
+        },
+        {
+          "language": "typescript",
+          "stub": "type FetchFn = (url: string, init?: RequestInit) => Promise<Response>;\ntype Todo = { id: number; title: string; completed: boolean };\n\nconst BASE = \"https://jsonplaceholder.typicode.com\";\n\nexport async function getTodo(id: number, fetchFn: FetchFn): Promise<Todo> {\n  throw new Error(\"TODO\");\n}\n\nasync function main() {\n  const todo = await getTodo(1, fetch);\n  console.log(todo.title);\n  await getTodo(999999, fetch).catch((e) => console.log(e.message));\n}\n",
+          "solution": "type FetchFn = (url: string, init?: RequestInit) => Promise<Response>;\ntype Todo = { id: number; title: string; completed: boolean };\n\nconst BASE = \"https://jsonplaceholder.typicode.com\";\n\nexport async function getTodo(id: number, fetchFn: FetchFn): Promise<Todo> {\n  const res = await fetchFn(`${BASE}/todos/${id}`);\n  if (!res.ok) throw new Error(`HTTP ${res.status}`);\n  return res.json();\n}\n\nasync function main() {\n  const todo = await getTodo(1, fetch);\n  console.log(todo.title);\n  await getTodo(999999, fetch).catch((e) => console.log(e.message));\n}\n",
+          "tests": "// A fake fetch: answers with `status` and `body`, and records the URLs it was asked for.\nfunction _fakeFetch(status: number, body: unknown) {\n  const urls: string[] = [];\n  const fetchFn = async (url: string) => {\n    urls.push(url);\n    return new Response(JSON.stringify(body), { status });\n  };\n  return { fetchFn, urls };\n}\n\ntest(\"asks for the right URL\", async () => {\n  const { fetchFn, urls } = _fakeFetch(200, { id: 7 });\n  await getTodo(7, fetchFn);\n  expect(urls).toEqual([\"https://jsonplaceholder.typicode.com/todos/7\"]);\n});\n\ntest(\"returns the parsed todo\", async () => {\n  const todo = { id: 1, title: \"write tests\", completed: false };\n  expect(await getTodo(1, _fakeFetch(200, todo).fetchFn)).toEqual(todo);\n});\n\ntest(\"a 404 is an error, even though fetch itself succeeded\", async () => {\n  await expect(getTodo(999, _fakeFetch(404, {}).fetchFn)).rejects.toThrow(\"404\");\n});\n\ntest(\"a 500 is an error too\", async () => {\n  await expect(getTodo(1, _fakeFetch(500, {}).fetchFn)).rejects.toThrow(\"500\");\n});\n",
+          "notes": null,
+          "origin": "authored",
+          "derived": false
+        },
+        {
+          "language": "javascript",
+          "stub": "const BASE = \"https://jsonplaceholder.typicode.com\";\n\nexport async function getTodo(id, fetchFn) {\n  throw new Error(\"TODO\");\n}\n\nasync function main() {\n  const todo = await getTodo(1, fetch);\n  console.log(todo.title);\n  await getTodo(999999, fetch).catch((e) => console.log(e.message));\n}\n",
+          "solution": "const BASE = \"https://jsonplaceholder.typicode.com\";\n\nexport async function getTodo(id, fetchFn) {\n  const res = await fetchFn(`${BASE}/todos/${id}`);\n  if (!res.ok) throw new Error(`HTTP ${res.status}`);\n  return res.json();\n}\n\nasync function main() {\n  const todo = await getTodo(1, fetch);\n  console.log(todo.title);\n  await getTodo(999999, fetch).catch((e) => console.log(e.message));\n}\n",
+          "tests": "// A fake fetch: answers with `status` and `body`, and records the URLs it was asked for.\nfunction _fakeFetch(status, body) {\n  const urls = [];\n  const fetchFn = async (url) => {\n    urls.push(url);\n    return new Response(JSON.stringify(body), { status });\n  };\n  return { fetchFn, urls };\n}\n\ntest(\"asks for the right URL\", async () => {\n  const { fetchFn, urls } = _fakeFetch(200, { id: 7 });\n  await getTodo(7, fetchFn);\n  expect(urls).toEqual([\"https://jsonplaceholder.typicode.com/todos/7\"]);\n});\n\ntest(\"returns the parsed todo\", async () => {\n  const todo = { id: 1, title: \"write tests\", completed: false };\n  expect(await getTodo(1, _fakeFetch(200, todo).fetchFn)).toEqual(todo);\n});\n\ntest(\"a 404 is an error, even though fetch itself succeeded\", async () => {\n  await expect(getTodo(999, _fakeFetch(404, {}).fetchFn)).rejects.toThrow(\"404\");\n});\n\ntest(\"a 500 is an error too\", async () => {\n  await expect(getTodo(1, _fakeFetch(500, {}).fetchFn)).rejects.toThrow(\"500\");\n});\n",
+          "notes": null,
+          "origin": "authored",
+          "derived": true
+        }
+      ]
+    }
+  ]
+}

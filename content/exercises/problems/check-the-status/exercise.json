@@ -1,0 +1,18 @@
+{
+  "title": "Check the status",
+  "collection": "Requests",
+  "order": 50,
+  "minutes": 4,
+  "idea": "fetch only rejects when the request never gets an answer, so an HTTP error status has to be checked by hand.",
+  "variants": {
+    "python": {
+      "origin": "authored",
+      "source": null
+    },
+    "typescript": {
+      "origin": "authored",
+      "source": null
+    }
+  },
+  "formerly": []
+}

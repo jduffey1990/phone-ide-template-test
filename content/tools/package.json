@@ -1,0 +1,11 @@
+{
+  "name": "phone-ide-content-tools",
+  "private": true,
+  "type": "module",
+  "description": "Mac-side dev dependencies for content/tools/verify.py: sucrase strips TypeScript, sql.js runs SQL checks with the same engine as the device.",
+  "devDependencies": {
+    "prettier": "3.10.3",
+    "sql.js": "1.17.0",
+    "sucrase": "3.35.1"
+  }
+}

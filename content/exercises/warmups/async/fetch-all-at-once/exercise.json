@@ -1,0 +1,10 @@
+{
+  "title": "Fetch all at once",
+  "language": "python",
+  "collection": "Concurrency",
+  "order": 10,
+  "minutes": 4,
+  "idea": "Starting every call before waiting on any lets them overlap, and the results can still come back in input order.",
+  "origin": "authored",
+  "source": null
+}

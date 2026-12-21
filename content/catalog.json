@@ -1,0 +1,12 @@
+{
+  "categories": [
+    { "id": "warmups", "title": "Warm-ups" },
+    { "id": "problems", "title": "Problems", "multi": true }
+  ],
+  "tracks": [
+    { "id": "one-liners", "title": "One-liners" },
+    { "id": "fundamentals", "title": "Fundamentals" },
+    { "id": "async", "title": "Async" },
+    { "id": "queries", "title": "SQL" }
+  ]
+}

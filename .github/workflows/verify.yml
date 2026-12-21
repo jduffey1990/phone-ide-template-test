@@ -1,0 +1,59 @@
+# The official check for a Phone IDE problem set.
+#
+# Forks do not run their own copy of this file. Their content.yml calls this one, in the
+# template repo, at a pinned tag. It checks out the template's own tools and runs them on
+# the fork's exercises, so changing the tools inside a fork does not change what is checked.
+name: verify
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  TEMPLATE_REPO: jduffey1990/phone-ide-template
+  # The tag of the tools to check with. Keep it equal to the tag callers pin.
+  TEMPLATE_REF: v1
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the problem set
+        uses: actions/checkout@v4
+        with:
+          path: set
+      - name: Check out the official tools
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.TEMPLATE_REPO }}
+          ref: ${{ env.TEMPLATE_REF }}
+          path: official
+      - uses: actions/setup-python@v5
+        with:
+          # The app runs Python 3.12 (Pyodide).
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Put the set's exercises under the official tools
+        run: |
+          rm -rf official/content/exercises official/content/catalog.json official/content/collections.json official/content/exercises.json
+          cp -R set/content/exercises official/content/exercises
+          for f in catalog.json collections.json; do
+            if [ -f "set/content/$f" ]; then cp "set/content/$f" "official/content/$f"; fi
+          done
+      - name: Install the tools' dependencies
+        run: npm ci
+        working-directory: official/content/tools
+      - name: Pack
+        run: python3 official/content/tools/pack.py
+      - name: The committed catalog is what the official tools pack
+        run: |
+          if ! cmp -s official/content/exercises.json set/content/exercises.json; then
+            echo "::error::content/exercises.json is stale or was not written by the pack tool. Run 'python3 content/tools/pack.py' and commit the result."
+            exit 1
+          fi
+      - name: Every solution passes and every stub fails
+        run: python3 official/content/tools/verify.py
