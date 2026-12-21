@@ -45,7 +45,7 @@
       "collection": "My own",
       "order": 10,
       "title": "Shout",
-      "minutes": 1,
+      "minutes": 2,
       "idea": "str.upper returns a new string and leaves the original alone.",
       "prompt": "Return the text in capital letters, with an exclamation mark on the end: `hi` becomes `HI!`.\n",
       "setup": null,

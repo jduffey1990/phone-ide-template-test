@@ -3,7 +3,7 @@
   "language": "python",
   "collection": "My own",
   "order": 10,
-  "minutes": 1,
+  "minutes": 2,
   "idea": "str.upper returns a new string and leaves the original alone.",
   "origin": "authored",
   "source": null
