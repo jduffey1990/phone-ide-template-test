@@ -54,7 +54,7 @@
         {
           "language": "python",
           "stub": "def shout(text: str) -> str:\n    return text\n",
-          "solution": "def shout(text: str) -> str:\n    return text.upper() + \"!\"\n",
+          "solution": "def shout(text: str) -> str:\n    return text.lower()\n",
           "tests": "def test_shouts():\n    \"\"\"Capitals and an exclamation mark\"\"\"\n    assert shout(\"hi\") == \"HI!\"\n\n\ndef test_empty():\n    \"\"\"An empty string still gets the mark\"\"\"\n    assert shout(\"\") == \"!\"\n",
           "notes": null,
           "origin": "authored",
